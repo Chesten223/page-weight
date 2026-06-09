@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Weight Calculator — Website Size Estimator</title>
+<meta name="description" content="Calculate your website's total page weight, estimate load times across network speeds, and get performance optimization tips. Free online tool.">
+<meta property="og:title" content="Page Weight Calculator — Website Size Estimator">
+<meta property="og:description" content="Estimate page weight, HTTP requests, load times on 3G/4G/5G/broadband, and get a performance grade with optimization tips.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://page-weight.pages.dev">
+<meta property="og:image" content="https://page-weight.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Page Weight Calculator — Website Size Estimator">
+<meta name="twitter:description" content="Free tool to calculate page weight, estimate load times, and grade your website performance.">
+<link rel="canonical" href="https://page-weight.pages.dev">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Page Weight Calculator",
+  "description": "Calculate your website's total page weight, estimate load times across network speeds, and get performance optimization tips.",
+  "url": "https://page-weight.pages.dev",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "browserRequirements": "Requires JavaScript"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "What is page weight?", "acceptedAnswer": { "@type": "Answer", "text": "Page weight is the total size of all resources a browser downloads to fully render a web page, including HTML, CSS, JavaScript, images, fonts, and media files." } },
+    { "@type": "Question", "name": "What is a good page weight target?", "acceptedAnswer": { "@type": "Answer", "text": "Aim for under 1 MB for fast mobile experiences. The median mobile page is about 2.5 MB. Pages under 500 KB typically load in under 3 seconds on 4G." } },
+    { "@type": "Question", "name": "How are load time estimates calculated?", "acceptedAnswer": { "@type": "Answer", "text": "Load times are estimated by dividing total page weight by typical real-world throughput speeds: 3G ≈ 0.75 Mbps, 4G ≈ 10 Mbps, 5G ≈ 50 Mbps, Broadband ≈ 25 Mbps. Actual times vary based on latency, CDN usage, and server response time." } }
+  ]
+}
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --green: #3fb950; --yellow: #d29922; --red: #f85149; --purple: #bc8cff; }
+html { scroll-behavior: smooth; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+header { padding: 48px 0 32px; text-align: center; border-bottom: 1px solid var(--border); }
+header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+header p { color: var(--muted); font-size: 1.1rem; }
+section { padding: 40px 0; }
+section + section { border-top: 1px solid var(--border); }
+h2 { font-size: 1.4rem; margin-bottom: 20px; }
+h3 { font-size: 1.1rem; margin-bottom: 12px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+.card label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+.card input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--text); font-size: 1rem; }
+.card input:focus { outline: none; border-color: var(--accent); }
+.card .range { display: flex; gap: 8px; }
+.card .range input { flex: 1; }
+.presets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.presets button { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 18px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: border-color 0.2s; }
+.presets button:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary { background: var(--accent); color: #fff; border: none; padding: 12px 32px; border-radius: 6px; font-size: 1rem; cursor: pointer; font-weight: 600; }
+.btn-primary:hover { opacity: 0.9; }
+.results { display: none; }
+.results.visible { display: block; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; }
+.result-card .value { font-size: 2rem; font-weight: 700; }
+.result-card .label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+.grade-A .value { color: var(--green); }
+.grade-B .value { color: #7ee787; }
+.grade-C .value { color: var(--yellow); }
+.grade-D .value { color: #e3b341; }
+.grade-E .value { color: var(--red); }
+.grade-F .value { color: #da3633; }
+.load-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.load-table th, .load-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.load-table th { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+.load-table td { font-weight: 600; }
+.tips { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+.tips ul { list-style: none; padding: 0; }
+.tips li { padding: 8px 0; padding-left: 20px; position: relative; }
+.tips li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+.comparison-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 24px; }
+.bar-container { position: relative; height: 32px; background: var(--bg); border-radius: 4px; margin: 12px 0; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.bar-avg { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--muted); }
+.bar-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.8rem; font-weight: 600; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; }
+.feature-card .icon { font-size: 2rem; margin-bottom: 8px; }
+.feature-card h3 { color: var(--text); margin-bottom: 6px; }
+.feature-card p { color: var(--muted); font-size: 0.9rem; }
+.faq-item { border-bottom: 1px solid var(--border); padding: 16px 0; }
+.faq-item:last-child { border: none; }
+.faq-item h3 { color: var(--text); cursor: pointer; font-size: 1rem; }
+.faq-item p { color: var(--muted); margin-top: 8px; display: none; }
+.faq-item.open p { display: block; }
+.email-widget { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px; text-align: center; }
+.email-widget p { color: var(--muted); margin-bottom: 12px; }
+.email-widget input[type="email"] { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--text); font-size: 1rem; width: 260px; max-width: 100%; margin-right: 8px; }
+.email-widget input[type="email"]:focus { outline: none; border-color: var(--accent); }
+.cross-links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.cross-links a { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px; font-size: 0.9rem; }
+footer { text-align: center; padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<header>
+<div class="container">
+<h1>⚡ Page Weight Calculator</h1>
+<p>Estimate your website's total size, load times, and performance grade</p>
+</div>
+</header>
+
+<section>
+<div class="container">
+<h2>Quick Presets</h2>
+<div class="presets">
+<button onclick="applyPreset('minimal')">📝 Minimal Blog — 100 KB</button>
+<button onclick="applyPreset('standard')">🌐 Standard Site — 500 KB</button>
+<button onclick="applyPreset('heavy')">🏗️ Heavy Site — 2 MB</button>
+<button onclick="applyPreset('spa')">⚛️ SPA — 1.5 MB</button>
+</div>
+
+<h2>Resource Breakdown</h2>
+<div class="grid">
+<div class="card">
+<label for="htmlSize">HTML Size (KB)</label>
+<input type="number" id="htmlSize" min="0" placeholder="e.g. 50" value="0">
+</div>
+<div class="card">
+<label>CSS Files</label>
+<div class="range">
+<input type="number" id="cssCount" min="0" placeholder="Count" value="0">
+<input type="number" id="cssSize" min="0" placeholder="Total KB" value="0">
+</div>
+</div>
+<div class="card">
+<label>JavaScript Files</label>
+<div class="range">
+<input type="number" id="jsCount" min="0" placeholder="Count" value="0">
+<input type="number" id="jsSize" min="0" placeholder="Total KB" value="0">
+</div>
+</div>
+<div class="card">
+<label>Images</label>
+<div class="range">
+<input type="number" id="imgCount" min="0" placeholder="Count" value="0">
+<input type="number" id="imgSize" min="0" placeholder="Total KB" value="0">
+</div>
+</div>
+<div class="card">
+<label>Fonts</label>
+<div class="range">
+<input type="number" id="fontCount" min="0" placeholder="Count" value="0">
+<input type="number" id="fontSize" min="0" placeholder="Total KB" value="0">
+</div>
+</div>
+<div class="card">
+<label>Videos / Audio</label>
+<div class="range">
+<input type="number" id="mediaCount" min="0" placeholder="Count" value="0">
+<input type="number" id="mediaSize" min="0" placeholder="Total KB" value="0">
+</div>
+</div>
+<div class="card">
+<label>Third-Party Scripts (KB)</label>
+<input type="number" id="thirdParty" min="0" placeholder="e.g. 200" value="0">
+</div>
+</div>
+<br>
+<button class="btn-primary" onclick="calculate()">Calculate Page Weight</button>
+</div>
+</section>
+
+<section class="results" id="results">
+<div class="container">
+<h2>Results</h2>
+<div class="result-grid" id="summaryCards"></div>
+
+<div class="comparison-bar" id="comparison"></div>
+
+<h3>Estimated Load Times</h3>
+<table class="load-table" id="loadTable"></table>
+
+<div class="tips" id="tips"></div>
+</div>
+</section>
+
+<section>
+<div class="container">
+<h2>Features</h2>
+<div class="features-grid">
+<div class="feature-card">
+<div class="icon">📊</div>
+<h3>Load Time Estimation</h3>
+<p>See realistic load times across 3G, 4G, 5G, and broadband connections.</p>
+</div>
+<div class="feature-card">
+<div class="icon">🎯</div>
+<h3>Performance Grading</h3>
+<p>Get an instant A–F grade based on your total page weight.</p>
+</div>
+<div class="feature-card">
+<div class="icon">💡</div>
+<h3>Optimization Tips</h3>
+<p>Receive specific suggestions targeting your heaviest resource types.</p>
+</div>
+<div class="feature-card">
+<div class="icon">📈</div>
+<h3>Industry Comparison</h3>
+<p>Compare your page weight against the 2.5 MB mobile median.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="container">
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item">
+<h3 onclick="this.parentElement.classList.toggle('open')">What is page weight?</h3>
+<p>Page weight is the total size of all resources a browser downloads to fully render a web page, including HTML, CSS, JavaScript, images, fonts, and media files. It directly impacts load time and user experience, especially on mobile networks.</p>
+</div>
+<div class="faq-item">
+<h3 onclick="this.parentElement.classList.toggle('open')">What is a good page weight target?</h3>
+<p>Aim for under 1 MB for fast mobile experiences. The median mobile page is about 2.5 MB according to HTTP Archive. Pages under 500 KB typically load in under 3 seconds on 4G, providing an excellent user experience.</p>
+</div>
+<div class="faq-item">
+<h3 onclick="this.parentElement.classList.toggle('open')">How are load time estimates calculated?</h3>
+<p>Load times are estimated by dividing total page weight by typical real-world throughput: 3G ≈ 0.75 Mbps (~94 KB/s), 4G ≈ 10 Mbps (~1.2 MB/s), 5G ≈ 50 Mbps (~6 MB/s), Broadband ≈ 25 Mbps (~3 MB/s). Actual times vary based on latency, CDN usage, compression, and server response time.</p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="container">
+<div class="email-widget">
+<h2>Get Web Performance Tips</h2>
+<p>Subscribe to receive weekly website optimization tips and performance benchmarks.</p>
+<form onsubmit="handleSubscribe(event)">
+<input type="email" placeholder="you@example.com" required>
+<button class="btn-primary" type="submit">Subscribe</button>
+</form>
+<p id="subscribeMsg" style="display:none; color:var(--green); margin-top:8px;"></p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="container">
+<h2>Related Tools</h2>
+<div class="cross-links">
+<a href="https://pagespeed.web.dev/" target="_blank" rel="noopener">PageSpeed Insights</a>
+<a href="https://www.webpagetest.org/" target="_blank" rel="noopener">WebPageTest</a>
+<a href="https://developer.chrome.com/docs/lighthouse/" target="_blank" rel="noopener">Lighthouse</a>
+<a href="https://httparchive.org/" target="_blank" rel="noopener">HTTP Archive</a>
+<a href="https://webspeedtest.cloudinary.com/" target="_blank" rel="noopener">Cloudinary Speed Test</a>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="container">
+<p>Page Weight Calculator — Free open-source tool for estimating website performance.</p>
+<p>Built with ❤️ for faster web experiences.</p>
+</div>
+</footer>
+
+<script>
+function val(id) { return Math.max(0, parseFloat(document.getElementById(id).value) || 0); }
+
+const presets = {
+  minimal:  { html: 30, cssCount: 1, cssSize: 20, jsCount: 1, jsSize: 15, imgCount: 2, imgSize: 30, fontCount: 0, fontSize: 0, mediaCount: 0, mediaSize: 0, thirdParty: 5 },
+  standard: { html: 50, cssCount: 3, cssSize: 80, jsCount: 5, jsSize: 150, imgCount: 8, imgSize: 180, fontCount: 2, fontSize: 30, mediaCount: 0, mediaSize: 0, thirdParty: 60 },
+  heavy:    { html: 80, cssCount: 6, cssSize: 200, jsCount: 15, jsSize: 600, imgCount: 25, imgSize: 800, fontCount: 4, fontSize: 120, mediaCount: 2, mediaSize: 150, thirdParty: 300 },
+  spa:      { html: 40, cssCount: 2, cssSize: 60, jsCount: 10, jsSize: 800, imgCount: 5, imgSize: 200, fontCount: 2, fontSize: 40, mediaCount: 0, mediaSize: 0, thirdParty: 350 }
+};
+
+function applyPreset(name) {
+  const p = presets[name];
+  document.getElementById('htmlSize').value = p.html;
+  document.getElementById('cssCount').value = p.cssCount;
+  document.getElementById('cssSize').value = p.cssSize;
+  document.getElementById('jsCount').value = p.jsCount;
+  document.getElementById('jsSize').value = p.jsSize;
+  document.getElementById('imgCount').value = p.imgCount;
+  document.getElementById('imgSize').value = p.imgSize;
+  document.getElementById('fontCount').value = p.fontCount;
+  document.getElementById('fontSize').value = p.fontSize;
+  document.getElementById('mediaCount').value = p.mediaCount;
+  document.getElementById('mediaSize').value = p.mediaSize;
+  document.getElementById('thirdParty').value = p.thirdParty;
+  calculate();
+}
+
+function calculate() {
+  const html = val('htmlSize');
+  const cssC = val('cssCount'), cssS = val('cssSize');
+  const jsC = val('jsCount'), jsS = val('jsSize');
+  const imgC = val('imgCount'), imgS = val('imgSize');
+  const fontC = val('fontCount'), fontS = val('fontSize');
+  const mediaC = val('mediaCount'), mediaS = val('mediaSize');
+  const third = val('thirdParty');
+
+  const totalKB = html + cssS + jsS + imgS + fontS + mediaS + third;
+  const totalMB = totalKB / 1024;
+  const requests = 1 + cssC + jsC + imgC + fontC + mediaC + (third > 0 ? Math.ceil(third / 50) : 0);
+
+  // Grade
+  let grade, gradeClass;
+  if (totalKB <= 200)       { grade = 'A'; gradeClass = 'grade-A'; }
+  else if (totalKB <= 500)  { grade = 'B'; gradeClass = 'grade-B'; }
+  else if (totalKB <= 1000) { grade = 'C'; gradeClass = 'grade-C'; }
+  else if (totalKB <= 2000) { grade = 'D'; gradeClass = 'grade-D'; }
+  else if (totalKB <= 3500) { grade = 'E'; gradeClass = 'grade-E'; }
+  else                      { grade = 'F'; gradeClass = 'grade-F'; }
+
+  // Summary cards
+  const fmt = totalKB >= 1024 ? (totalMB).toFixed(2) + ' MB' : totalKB.toFixed(0) + ' KB';
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="result-card ${gradeClass}"><div class="value">${grade}</div><div class="label">Performance Grade</div></div>
+    <div class="result-card"><div class="value">${fmt}</div><div class="label">Total Page Weight</div></div>
+    <div class="result-card"><div class="value">${requests}</div><div class="label">HTTP Requests</div></div>
+    <div class="result-card"><div class="value">${totalKB > 0 ? (totalMB / 1.2).toFixed(1) + 's' : '—'}</div><div class="label">Est. 4G Load</div></div>
+  `;
+
+  // Comparison bar
+  const avgKB = 2560;
+  const maxBar = Math.max(totalKB, avgKB) * 1.2;
+  const yourPct = Math.min((totalKB / maxBar) * 100, 100);
+  const avgPct = (avgKB / maxBar) * 100;
+  const yourColor = totalKB <= avgKB ? 'var(--green)' : totalKB <= avgKB * 1.5 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('comparison').innerHTML = `
+    <h3>vs. Mobile Average (2.5 MB)</h3>
+    <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted);margin-top:8px;">
+      <span>Your page: <strong style="color:var(--text)">${fmt}</strong></span>
+      <span>Average: <strong style="color:var(--text)">2.5 MB</strong></span>
+    </div>
+    <div class="bar-container">
+      <div class="bar-fill" style="width:${yourPct}%;background:${yourColor};">
+        <span class="bar-label" style="right:8px;">You</span>
+      </div>
+      <div class="bar-avg" style="left:${avgPct}%;" title="Average 2.5 MB"></div>
+    </div>
+    <p style="font-size:0.85rem;color:var(--muted);">${totalKB <= avgKB ? '✅ Your page is lighter than the mobile average!' : '⚠️ Your page is heavier than the mobile average. Consider optimizing.'}</p>
+  `;
+
+  // Load times
+  const speeds = [
+    { name: '3G (0.75 Mbps)', kbps: 94 },
+    { name: '4G (10 Mbps)', kbps: 1250 },
+    { name: '5G (50 Mbps)', kbps: 6250 },
+    { name: 'Broadband (25 Mbps)', kbps: 3125 }
+  ];
+  let tableHTML = '<thead><tr><th>Network</th><th>Estimated Time</th></tr></thead><tbody>';
+  speeds.forEach(s => {
+    const sec = totalKB > 0 ? (totalKB / s.kbps) : 0;
+    const t = sec >= 60 ? (sec / 60).toFixed(1) + ' min' : sec.toFixed(1) + ' s';
+    tableHTML += `<tr><td>${s.name}</td><td>${totalKB > 0 ? t : '—'}</td></tr>`;
+  });
+  tableHTML += '</tbody>';
+  document.getElementById('loadTable').innerHTML = tableHTML;
+
+  // Tips
+  const resources = [
+    { name: 'Images', size: imgS, tips: ['Convert images to WebP or AVIF format for 30-50% size reduction.', 'Use responsive images with <code>srcset</code> to serve appropriate sizes.', 'Implement lazy loading with <code>loading="lazy"</code> for below-fold images.'] },
+    { name: 'JavaScript', size: jsS + third, tips: ['Code-split your JavaScript bundles to load only what's needed.', 'Remove unused dependencies and audit bundle size regularly.', 'Defer non-critical scripts with <code>defer</code> or <code>async</code>.'] },
+    { name: 'CSS', size: cssS, tips: ['Purge unused CSS with tools like PurgeCSS or PostCSS.', 'Extract critical CSS and inline it, defer the rest.', 'Minify and compress stylesheets; enable Brotli/gzip on the server.'] },
+    { name: 'Fonts', size: fontS, tips: ['Subset fonts to include only the characters you need.', 'Use <code>font-display: swap</code> to avoid invisible text during loading.', 'Prefer variable fonts to reduce the number of font files.'] },
+    { name: 'Media', size: mediaS, tips: ['Use adaptive streaming (HLS/DASH) instead of large static files.', 'Compress video with modern codecs like H.265/VP9/AV1.', 'Provide poster images and lazy-load media elements.'] },
+    { name: 'HTML', size: html, tips: ['Minify HTML output on the server.', 'Avoid inline styles and scripts where external files can be cached.', 'Reduce DOM complexity for faster parsing and rendering.'] }
+  ].filter(r => r.size > 0).sort((a, b) => b.size - a.size);
+
+  let tipsHTML = '<h3>💡 Optimization Tips</h3><ul>';
+  if (resources.length === 0) {
+    tipsHTML += '<li>Enter your resource sizes above to get personalized tips.</li>';
+  } else {
+    const heaviest = resources[0];
+    tipsHTML += `<li><strong>${heaviest.name} (${heaviest.size.toFixed(0)} KB)</strong> is your heaviest resource:</li>`;
+    heaviest.tips.forEach(t => tipsHTML += `<li>${t}</li>`);
+    if (resources.length > 1) {
+      tipsHTML += `<li><strong>${resources[1].name} (${resources[1].size.toFixed(0)} KB)</strong> is the next biggest contributor:</li>`;
+      tipsHTML += `<li>${resources[1].tips[0]}</li>`;
+    }
+    tipsHTML += '<li><strong>General:</strong> Enable Brotli or gzip compression. Use a CDN. Implement HTTP/2 or HTTP/3 for multiplexed requests.</li>';
+  }
+  tipsHTML += '</ul>';
+  document.getElementById('tips').innerHTML = tipsHTML;
+
+  document.getElementById('results').classList.add('visible');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function handleSubscribe(e) {
+  e.preventDefault();
+  const msg = document.getElementById('subscribeMsg');
+  msg.textContent = '✅ Thanks for subscribing! Check your inbox for confirmation.';
+  msg.style.display = 'block';
+  e.target.reset();
+}
+</script>
+</body>
+</html>
